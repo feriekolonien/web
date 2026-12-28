@@ -42,11 +42,11 @@ layout: base.vto
         <div class="group relative mb-11 max-w-sm text-white">
             <div class="rounded-xl bg-gradient-to-tr from-[#2C72AC] to-[#46B3D9] py-7 px-6 absolute inset-0 mx-auto rotate-[-8deg] opacity-70 transition-all duration-300 ease-in-out group-hover:-rotate-3 md:ml-0"></div>
             <div class="rounded-xl bg-gradient-to-tr from-[#2C72AC] to-[#46B3D9] py-7 px-6 relative mx-auto shadow-xl md:ml-0 text-center">
-                <h2 id="season-card-title" class="mb-4 text-3xl font-bold">Datoer for {{ season.year }}</h2>
+                <h2 id="season-card-title" class="mb-4 text-3xl font-bold">Sommeren {{ season.year }}</h2>
 
                 <!-- Countdown Timer Container -->
                 <div id="countdown-container" class="mb-4">
-                    <p class="italic mb-4 text-lg">Kommer om:</p>
+                    <p id="countdown-lead" class="italic mb-4 text-lg">Påmeldingen åpner om:</p>
                     <div id="countdown-timer" class="text-2xl font-bold mb-4 flex flex-wrap justify-center gap-4">
                         <div class="text-center bg-white/20 rounded-lg p-2 min-w-[60px]">
                             <div id="days" class="text-3xl font-extrabold">0</div>
@@ -65,17 +65,18 @@ layout: base.vto
                             <div class="text-xs uppercase">sek</div>
                         </div>
                     </div>
-                    <p class="text-sm opacity-90 flex items-center justify-center gap-2">
-                        Sjekk igjen kl. 12:00 på julaften!
-                        <span>🎄</span>
+                    <p id="countdown-note" class="text-sm opacity-90 flex items-center justify-center gap-2">
+                        Vi åpner {{ season.registrationOpensLabel }}!
+                        <span>🎆</span>
                     </p>
                 </div>
 
-                <!-- Dates Container (hidden initially) -->
+                <!-- Dates Container (shown in every phase until the season has ended) -->
                 <div id="dates-container" class="hidden">
                     <div id="registration-deadline-note" class="mb-5 hidden rounded-lg bg-[#FDE68A] p-3 text-sm text-[#0E2E58]">
                         <p>Fristen for sommeren {{ season.year }} er passert. Søknader vurderes ved ledige plasser.</p>
                     </div>
+                    {{ if season.parties.length }}
                     <ul class="text-base md:text-lg space-y-3 text-left">
                         {{ for date of season.parties }}
                             <li>
@@ -83,13 +84,16 @@ layout: base.vto
                                     <span class="mr-4 text-3xl">{{date.icon}}</span>
                                     <div>
                                         <span class="font-bold tracking-tight block">{{date.title}}</span>
-                                        <span class="text-sm opacity-90">{{date.date}}</span>
+                                        <span class="text-sm opacity-90">{{date.date}} ({{date.days}} dager)</span>
                                     </div>
                                 </div>
                             </li>
                         {{ /for }}
                     </ul>
-                    <div class="mt-6">
+                    {{ else }}
+                    <p class="rounded-lg bg-white/20 p-4 font-bold">{{ season.partiesPendingNote }}</p>
+                    {{ /if }}
+                    <div id="registration-open-cta-container" class="mt-6 hidden">
                         <a id="registration-open-cta" href="/register/" class="inline-flex items-center gap-2 bg-white/30 hover:bg-white/40 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200">
                             <span id="registration-open-cta-label">Påmelding er åpen!</span> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-4">
                               <path fill-rule="evenodd" d="M2 8a.75.75 0 0 1 .75-.75h8.69L8.22 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.22-3.22H2.75A.75.75 0 0 1 2 8Z" clip-rule="evenodd" />
@@ -176,11 +180,11 @@ layout: base.vto
                                 return;
                             }
 
-                            // If the target time has passed, show the dates and reveal navbar link
-                            if (timeDifference <= 0) {
+                            datesContainer.classList.remove('hidden');
+
+                            if (phase !== SEASON_PHASE.BEFORE_REGISTRATION) {
                                 countdownContainer.style.display = 'none';
-                                datesContainer.classList.remove('hidden');
-                                seasonEndedContainer.classList.add('hidden');
+                                document.getElementById('registration-open-cta-container').classList.remove('hidden');
 
                                 const deadlineNote = document.getElementById('registration-deadline-note');
                                 const openCtaLabel = document.getElementById('registration-open-cta-label');
@@ -192,11 +196,14 @@ layout: base.vto
                                         ? 'Sett deg på venteliste'
                                         : 'Påmelding er åpen!';
                                 }
+                                return;
+                            }
 
-                                // Add some confetti effect by temporarily adding classes
-                                setTimeout(() => {
-                                    datesContainer.classList.remove('animate-pulse');
-                                }, 3000);
+                            // The opening time has passed, but the form is not in place yet
+                            if (timeDifference <= 0) {
+                                document.getElementById('countdown-lead').textContent = 'Påmeldingen åpner snart!';
+                                document.getElementById('countdown-timer').style.display = 'none';
+                                document.getElementById('countdown-note').style.display = 'none';
                                 return;
                             }
 

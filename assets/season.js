@@ -21,7 +21,12 @@ export function getSeasonPhase(season, now = new Date()) {
     throw new TypeError("Season dates must be valid ISO 8601 date strings");
   }
 
-  if (nowTime < registrationOpensAt) {
+  if (nowTime > endsAt) {
+    return SEASON_PHASE.ENDED;
+  }
+
+  // Without a form there is nothing to open, even if the opening time has passed.
+  if (nowTime < registrationOpensAt || !season.registrationFormUrl) {
     return SEASON_PHASE.BEFORE_REGISTRATION;
   }
 
@@ -29,9 +34,5 @@ export function getSeasonPhase(season, now = new Date()) {
     return SEASON_PHASE.REGISTRATION_OPEN;
   }
 
-  if (nowTime <= endsAt) {
-    return SEASON_PHASE.WAITLIST;
-  }
-
-  return SEASON_PHASE.ENDED;
+  return SEASON_PHASE.WAITLIST;
 }
