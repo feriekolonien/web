@@ -26,7 +26,6 @@ title: Påmelding - Trefoldighet Feriekoloni
     <div id="registration-form-container" class="hidden">
         <iframe
             id="registration-form"
-            data-src="https://docs.google.com/forms/d/e/1FAIpQLSefOFcQEJlKf7KF9ZY-6_ys6HB9OB8eDDOv6R65EjOCtZy5Rw/viewform?embedded=true"
             title="Påmeldingsskjema for Feriekolonien"
             width="100%"
             frameborder="0"
@@ -45,7 +44,6 @@ title: Påmelding - Trefoldighet Feriekoloni
 
     (function() {
         const season = window.feriekolonienSeason;
-        const phase = getSeasonPhase(season);
         const title = document.getElementById('registration-page-title');
         const lead = document.getElementById('registration-page-lead');
         const deadlineNote = document.getElementById('registration-page-deadline-note');
@@ -53,57 +51,81 @@ title: Påmelding - Trefoldighet Feriekoloni
         const formContainer = document.getElementById('registration-form-container');
         const form = document.getElementById('registration-form');
 
-        if (phase === SEASON_PHASE.ENDED) {
-            document.title = 'Takk for i år - Trefoldighet Feriekoloni';
+        const defaultTitle = title.textContent;
+        const defaultLead = lead.textContent;
+
+        // Keeps checking until registration opens, so nobody waiting on the page has to reload.
+        // It then stops, so a form someone is filling in never disappears.
+        function render() {
+            const phase = getSeasonPhase(season);
+
+            if (phase === SEASON_PHASE.BEFORE_REGISTRATION) {
+                const openingTimeHasPassed = new Date() >= new Date(season.registrationOpensAt);
+                title.textContent = 'Påmeldingen har ikke åpnet ennå';
+                lead.textContent = openingTimeHasPassed
+                    ? `Påmeldingen for sommeren ${season.year} åpner snart.`
+                    : `Påmeldingen for sommeren ${season.year} åpner {{ season.registrationOpensLabel }}. Skjemaet dukker opp her når vi åpner.`;
+                setTimeout(render, 1000);
+                return;
+            }
+
+            title.textContent = defaultTitle;
+            lead.textContent = defaultLead;
+
+            if (phase === SEASON_PHASE.ENDED) {
+                document.title = 'Takk for i år - Trefoldighet Feriekoloni';
+                if (title) {
+                    title.textContent = 'Takk for i år!';
+                }
+                if (lead) {
+                    lead.textContent = `Alle partiene er avsluttet, og påmeldingen og ventelisten for sommeren ${season.year} er nå stengt.`;
+                }
+                if (endedNote) {
+                    endedNote.classList.remove('hidden');
+                }
+
+                fetch(`/bilder/${season.year}/`, { method: 'HEAD' })
+                    .then((response) => {
+                        if (!response.ok) {
+                            return;
+                        }
+
+                        const photosCopy = document.getElementById('registration-photos-copy');
+                        const photosLink = document.getElementById('registration-photos-link');
+                        if (photosCopy) {
+                            photosCopy.textContent = `Bilder fra sommeren ${season.year} er publisert!`;
+                        }
+                        if (photosLink) {
+                            photosLink.href = `/bilder/${season.year}/`;
+                            photosLink.textContent = `Se bildene fra ${season.year}`;
+                        }
+                    })
+                    .catch(() => {
+                        // Keep the "published soon" message when the album is unavailable.
+                    });
+                return;
+            }
+
+            if (formContainer && form) {
+                form.src = season.registrationFormUrl;
+                formContainer.classList.remove('hidden');
+            }
+
+            if (phase !== SEASON_PHASE.WAITLIST) {
+                return;
+            }
+
             if (title) {
-                title.textContent = 'Takk for i år!';
+                title.textContent = 'Venteliste til Feriekolonien';
             }
             if (lead) {
-                lead.textContent = `Alle partiene er avsluttet, og påmeldingen og ventelisten for sommeren ${season.year} er nå stengt.`;
+                lead.textContent = `Fristen for sommeren ${season.year} er passert, men du kan fortsatt fylle ut skjemaet for venteliste.`;
             }
-            if (endedNote) {
-                endedNote.classList.remove('hidden');
+            if (deadlineNote) {
+                deadlineNote.classList.remove('hidden');
             }
-
-            fetch(`/bilder/${season.year}/`, { method: 'HEAD' })
-                .then((response) => {
-                    if (!response.ok) {
-                        return;
-                    }
-
-                    const photosCopy = document.getElementById('registration-photos-copy');
-                    const photosLink = document.getElementById('registration-photos-link');
-                    if (photosCopy) {
-                        photosCopy.textContent = `Bilder fra sommeren ${season.year} er publisert!`;
-                    }
-                    if (photosLink) {
-                        photosLink.href = `/bilder/${season.year}/`;
-                        photosLink.textContent = `Se bildene fra ${season.year}`;
-                    }
-                })
-                .catch(() => {
-                    // Keep the "published soon" message when the album is unavailable.
-                });
-            return;
         }
 
-        if (formContainer && form) {
-            form.src = form.dataset.src;
-            formContainer.classList.remove('hidden');
-        }
-
-        if (phase !== SEASON_PHASE.WAITLIST) {
-            return;
-        }
-
-        if (title) {
-            title.textContent = 'Venteliste til Feriekolonien';
-        }
-        if (lead) {
-            lead.textContent = `Fristen for sommeren ${season.year} er passert, men du kan fortsatt fylle ut skjemaet for venteliste.`;
-        }
-        if (deadlineNote) {
-            deadlineNote.classList.remove('hidden');
-        }
+        render();
     })();
 </script>

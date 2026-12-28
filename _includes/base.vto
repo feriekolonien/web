@@ -16,7 +16,8 @@ language: nb-NO
         year: {{ season.year }},
         registrationOpensAt: "{{ season.registrationOpensAt }}",
         registrationDeadlineAt: "{{ season.registrationDeadlineAt }}",
-        endsAt: "{{ season.endsAt }}"
+        endsAt: "{{ season.endsAt }}",
+        registrationFormUrl: {{ season.registrationFormUrl ? `"${season.registrationFormUrl}"` : "null" }}
       });
     </script>
   </head>

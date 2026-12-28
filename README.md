@@ -124,13 +124,19 @@ Content is managed through Sanity CMS. The site fetches:
 ### Annual season update
 
 The active season is configured in `season.ts`. Update the year, registration
-dates, final party date, and party labels there before opening registration for
-a new summer.
+dates, final party date, parties, and Google Form URL there before opening
+registration for a new summer.
+
+A new season can be published before everything is decided. While `parties` is
+empty, the site shows `partiesPendingNote` instead of dates. While
+`registrationFormUrl` is `null`, registration stays closed even after the
+opening time.
 
 The public site changes automatically between these states in the visitor's
 browser, without requiring a deployment at the date boundary:
 
-1. Countdown before registration opens
+1. Countdown before registration opens, with the party dates (`/register/` says
+   when it opens instead of loading the form)
 2. Open registration
 3. Waitlist after the registration deadline
 4. "Takk for i år" after the final party ends
