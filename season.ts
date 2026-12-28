@@ -36,6 +36,5 @@ export const season: Season = {
   registrationFormUrl: null,
   // TODO: add the 2027 parties.
   parties: [],
-  partiesPendingNote:
-    "Det blir tre partier, på 8, 10 og 12 dager. Datoene kommer snart!",
+  partiesPendingNote: "Datoene for sommerens partier kommer snart!",
 };
