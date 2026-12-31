@@ -135,7 +135,7 @@ opening time.
 The public site changes automatically between these states in the visitor's
 browser, without requiring a deployment at the date boundary:
 
-1. Countdown before registration opens, with the party dates (`/register/` says
+1. Countdown before registration opens, with the party dates (`/pamelding/` says
    when it opens instead of loading the form)
 2. Open registration
 3. Waitlist after the registration deadline

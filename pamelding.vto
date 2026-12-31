@@ -1,0 +1,167 @@
+---
+layout: base.vto
+title: Påmelding - Trefoldighet Feriekoloni
+---
+
+<div class="bg-primary-3">
+    <div class="mx-auto max-w-6xl px-3 pt-8">
+        <div class="mb-8 text-center">
+            <h1 id="registration-page-title" class="text-4xl font-bold text-slate-900 mb-4">Påmelding til Feriekolonien</h1>
+            <p id="registration-page-lead" class="text-lg text-slate-700 max-w-2xl mx-auto mb-4">
+                Velkommen til påmelding for sommeren {{ season.year }}! Fyll ut skjemaet nedenfor for å melde deg på en av våre fantastiske ferieperioder.
+            </p>
+            <div id="registration-countdown" role="timer" aria-label="Tid til påmeldingen åpner" class="mx-auto my-8 hidden max-w-sm flex-wrap justify-center gap-4 rounded-xl bg-gradient-to-tr from-[#2C72AC] to-[#46B3D9] px-6 py-7 text-white shadow-xl">
+                <div class="min-w-[60px] rounded-lg bg-white/20 p-2">
+                    <div id="registration-days" class="text-3xl font-extrabold">0</div>
+                    <div class="text-xs uppercase">dager</div>
+                </div>
+                <div class="min-w-[60px] rounded-lg bg-white/20 p-2">
+                    <div id="registration-hours" class="text-3xl font-extrabold">0</div>
+                    <div class="text-xs uppercase">timer</div>
+                </div>
+                <div class="min-w-[60px] rounded-lg bg-white/20 p-2">
+                    <div id="registration-minutes" class="text-3xl font-extrabold">0</div>
+                    <div class="text-xs uppercase">min</div>
+                </div>
+                <div class="min-w-[60px] rounded-lg bg-white/20 p-2">
+                    <div id="registration-seconds" class="text-3xl font-extrabold">0</div>
+                    <div class="text-xs uppercase">sek</div>
+                </div>
+            </div>
+            <div id="registration-page-deadline-note" class="mx-auto mb-4 hidden max-w-2xl rounded-lg bg-[#FDE68A] p-4 text-sm text-[#0E2E58]">
+                <p>Vi tar kontakt hvis det blir ledig plass.</p>
+            </div>
+            <div id="registration-page-ended-note" class="mx-auto mb-4 hidden max-w-2xl rounded-lg bg-white/70 p-5 text-[#0E2E58] shadow-sm">
+                <p id="registration-photos-copy" class="font-bold">Bilder fra sommerens partier vil bli publisert snart.</p>
+                <a id="registration-photos-link" href="/bilder/" class="mt-3 inline-flex items-center font-semibold text-blue-900 underline">Se bilder fra tidligere år</a>
+            </div>
+            <p class="text-sm text-slate-600">
+                Har du spørsmål? <a href="/kontakt" class="text-blue-600 hover:text-blue-800 font-medium">Kontakt oss gjerne!</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="registration-form-container" class="hidden">
+        <iframe
+            id="registration-form"
+            title="Påmeldingsskjema for Feriekolonien"
+            width="100%"
+            frameborder="0"
+            marginheight="0"
+            marginwidth="0"
+            class="w-full h-[6400px] sm:h-[5400px]"
+        >
+            Laster inn…
+        </iframe>
+    </div>
+</div>
+
+<script type="module">
+    import { getSeasonPhase, SEASON_PHASE } from "/assets/season.js";
+
+    (function() {
+        const season = window.feriekolonienSeason;
+        const title = document.getElementById('registration-page-title');
+        const lead = document.getElementById('registration-page-lead');
+        const deadlineNote = document.getElementById('registration-page-deadline-note');
+        const endedNote = document.getElementById('registration-page-ended-note');
+        const formContainer = document.getElementById('registration-form-container');
+        const form = document.getElementById('registration-form');
+
+        const countdown = document.getElementById('registration-countdown');
+
+        function updateCountdown(isVisible) {
+            countdown.classList.toggle('hidden', !isVisible);
+            countdown.classList.toggle('flex', isVisible);
+            if (!isVisible) {
+                return;
+            }
+
+            const secondsLeft = Math.floor((new Date(season.registrationOpensAt) - new Date()) / 1000);
+            const pad = (value) => value.toString().padStart(2, '0');
+            document.getElementById('registration-days').textContent = Math.floor(secondsLeft / 86400);
+            document.getElementById('registration-hours').textContent = pad(Math.floor(secondsLeft / 3600) % 24);
+            document.getElementById('registration-minutes').textContent = pad(Math.floor(secondsLeft / 60) % 60);
+            document.getElementById('registration-seconds').textContent = pad(secondsLeft % 60);
+        }
+
+        const defaultTitle = title.textContent;
+        const defaultLead = lead.textContent;
+
+        // Keeps checking until registration opens, so nobody waiting on the page has to reload.
+        // It then stops, so a form someone is filling in never disappears.
+        function render() {
+            const phase = getSeasonPhase(season);
+
+            if (phase === SEASON_PHASE.BEFORE_REGISTRATION) {
+                const openingTimeHasPassed = new Date() >= new Date(season.registrationOpensAt);
+                title.textContent = 'Påmeldingen har ikke åpnet ennå';
+                lead.textContent = openingTimeHasPassed
+                    ? `Påmeldingen for sommeren ${season.year} åpner snart.`
+                    : `Påmeldingen for sommeren ${season.year} åpner {{ season.registrationOpensLabel }}. Skjemaet dukker opp her når vi åpner.`;
+                updateCountdown(!openingTimeHasPassed);
+                setTimeout(render, 1000);
+                return;
+            }
+
+            updateCountdown(false);
+            title.textContent = defaultTitle;
+            lead.textContent = defaultLead;
+
+            if (phase === SEASON_PHASE.ENDED) {
+                document.title = 'Takk for i år - Trefoldighet Feriekoloni';
+                if (title) {
+                    title.textContent = 'Takk for i år!';
+                }
+                if (lead) {
+                    lead.textContent = `Alle partiene er avsluttet, og påmeldingen og ventelisten for sommeren ${season.year} er nå stengt.`;
+                }
+                if (endedNote) {
+                    endedNote.classList.remove('hidden');
+                }
+
+                fetch(`/bilder/${season.year}/`, { method: 'HEAD' })
+                    .then((response) => {
+                        if (!response.ok) {
+                            return;
+                        }
+
+                        const photosCopy = document.getElementById('registration-photos-copy');
+                        const photosLink = document.getElementById('registration-photos-link');
+                        if (photosCopy) {
+                            photosCopy.textContent = `Bilder fra sommeren ${season.year} er publisert!`;
+                        }
+                        if (photosLink) {
+                            photosLink.href = `/bilder/${season.year}/`;
+                            photosLink.textContent = `Se bildene fra ${season.year}`;
+                        }
+                    })
+                    .catch(() => {
+                        // Keep the "published soon" message when the album is unavailable.
+                    });
+                return;
+            }
+
+            if (formContainer && form) {
+                form.src = season.registrationFormUrl;
+                formContainer.classList.remove('hidden');
+            }
+
+            if (phase !== SEASON_PHASE.WAITLIST) {
+                return;
+            }
+
+            if (title) {
+                title.textContent = 'Venteliste til Feriekolonien';
+            }
+            if (lead) {
+                lead.textContent = `Fristen for sommeren ${season.year} er passert, men du kan fortsatt fylle ut skjemaet for venteliste.`;
+            }
+            if (deadlineNote) {
+                deadlineNote.classList.remove('hidden');
+            }
+        }
+
+        render();
+    })();
+</script>
