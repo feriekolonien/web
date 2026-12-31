@@ -1,10 +1,10 @@
-![Feriekolonien logo](/apps/web/public/logo.png)
+![Feriekolonien logo](/assets/logo.png)
 
 # Feriekolonien Website
 
 > Modern, fast website for Feriekolonien powered by [Lume](https://lume.land/) (Deno)
 
-This project organizes the pages and content for [new.feriekolonien.no](https://new.feriekolonien.no/)
+This project organizes the pages and content for [feriekolonien.no](https://feriekolonien.no/)
 
 ## ✨ Features
 
@@ -92,7 +92,7 @@ The site is automatically deployed to GitHub Pages via GitHub Actions:
 1. **Push to `main`** triggers automatic deployment
 2. **GitHub Actions** builds the site with Lume
 3. **GitHub Pages** serves the static files
-4. **Custom domain** available at `new.feriekolonien.no`
+4. **Custom domain** available at `feriekolonien.no`
 
 ### Manual Deployment
 
